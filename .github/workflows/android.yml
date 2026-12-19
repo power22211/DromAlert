@@ -23,12 +23,13 @@ jobs:
       - name: Extract project
         run: unzip -q DromAlert_source_v0_1.zip -d source
 
-      - name: Fix Java and Kotlin versions
+      - name: Fix source compatibility
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("source/DromAlert/app/build.gradle.kts")
-          s = p.read_text()
+
+          app = Path("source/DromAlert/app/build.gradle.kts")
+          s = app.read_text()
           s = s.replace("    defaultConfig {", """    compileOptions {
                   sourceCompatibility = JavaVersion.VERSION_17
                   targetCompatibility = JavaVersion.VERSION_17
@@ -37,7 +38,12 @@ jobs:
                   jvmTarget = "17"
               }
               defaultConfig {""")
-          p.write_text(s)
+          app.write_text(s)
+
+          main = Path("source/DromAlert/app/src/main/java/ru/dromalert/MainActivity.kt")
+          s = main.read_text()
+          s = s.replace("singleLine = true", "isSingleLine = true")
+          main.write_text(s)
           PY
 
       - name: Build APK
@@ -49,3 +55,4 @@ jobs:
         with:
           name: DromAlert-APK
           path: source/DromAlert/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
